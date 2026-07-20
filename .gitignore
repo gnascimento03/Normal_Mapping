@@ -1,0 +1,14 @@
+# Build
+build/
+cmake-build-*/
+*.exe
+*.obj
+*.o
+*.out
+CMakeFiles/
+CMakeCache.txt
+Makefile
+
+# SO
+.DS_Store
+Thumbs.db
