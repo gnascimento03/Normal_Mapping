@@ -1,70 +1,69 @@
-# Trabalho Final de Computação Gráfica — Normal Mapping
+# Computer Graphics Final Project — Normal Mapping
 
-Universidade do Estado de Santa Catarina (UDESC) — CCT
-Disciplina: Computação Gráfica — Prof. André Tavares da Silva
+Santa Catarina State University (UDESC) — CCT
+Course: Computer Graphics — Prof. André Tavares da Silva
 
-## Descrição
+## Description
 
-Este projeto implementa o algoritmo de **Normal Mapping** (mapeamento de normais)
-em C usando OpenGL moderno (core profile 3.3). A cena é uma **sala fechada**
-(chão, teto e 4 paredes) totalmente revestida com textura de tijolo + normal
-map, decorada com **caixotes** (cubos) espalhados pelo ambiente e iluminada
-por **3 luzes pontuais coloridas** (vermelha, verde e azul) orbitando pela
-sala. A iluminação usa o modelo **Blinn-Phong** (ambiente + difusa + especular
-por luz, com atenuação por distância).
+This project implements the **Normal Mapping** algorithm in C using modern OpenGL
+(core profile 3.3). The scene is a **closed room** (floor, ceiling, and 4 walls)
+fully covered with brick texture + normal map, decorated with **crates** (cubes)
+scattered around the environment and lit by **3 colored point lights**
+(red, green, and blue) orbiting the room. Lighting uses the **Blinn-Phong**
+model (ambient + diffuse + specular per light, with distance attenuation).
 
-A **tela é dividida ao meio**: o lado **ESQUERDO** renderiza a cena inteira
-**COM** normal mapping e o lado **DIREITO** renderiza exatamente a mesma cena,
-na mesma câmera, no mesmo instante, **SEM** normal mapping — permitindo
-comparar visualmente o efeito do algoritmo em tempo real, lado a lado.
+The **screen is split in half**: the **LEFT** side renders the entire scene
+**WITH** normal mapping and the **RIGHT** side renders exactly the same scene,
+from the same camera, at the same instant, **WITHOUT** normal mapping —
+allowing a real-time, side-by-side visual comparison of the algorithm's effect.
 
-Principais conceitos da disciplina demonstrados:
-- Pipeline programável (vertex e fragment shaders em GLSL);
-- Transformações geométricas (model, view, projection) implementadas manualmente
-  em `src/mymath.h` (sem depender do GLM, já que o trabalho é em C puro);
-- Câmera livre (free-fly) com controle via mouse e teclado, restrita ao
-  interior da sala;
-- Iluminação Blinn-Phong com múltiplas luzes pontuais coloridas e atenuação;
-- Cálculo da base **TBN** (Tangent, Bitangent, Normal) por vértice, na CPU,
-  usada no fragment shader para transformar a normal do mapa de volta ao
-  espaço do mundo;
-- Reaproveitamento de uma única geometria de quad para montar as 6 paredes
-  da sala via diferentes matrizes de modelo (translação + rotação + escala);
-- Repetição de textura (tiling) via UV multiplicado no vertex shader,
-  parametrizado por parede;
-- Carregamento de texturas (mapas difusos e normais) via `stb_image.h`;
-- **Comparação simultânea em tela dividida** entre a cena com e sem normal
-  mapping, renderizando duas vezes por frame com `glViewport`.
+Main course concepts demonstrated:
+- Programmable pipeline (vertex and fragment shaders in GLSL);
+- Geometric transformations (model, view, projection) implemented manually
+  in `src/mymath.h` (no dependency on GLM, since the project is written in plain C);
+- Free-fly camera controlled via mouse and keyboard, restricted to the
+  interior of the room;
+- Blinn-Phong lighting with multiple colored point lights and attenuation;
+- Per-vertex **TBN** (Tangent, Bitangent, Normal) basis computation on the
+  CPU, used in the fragment shader to transform the map's normal back to
+  world space;
+- Reuse of a single quad geometry to build the room's 6 walls via
+  different model matrices (translation + rotation + scale);
+- Texture repetition (tiling) via UV multiplied in the vertex shader,
+  parameterized per wall;
+- Texture loading (diffuse and normal maps) via `stb_image.h`;
+- **Simultaneous split-screen comparison** between the scene with and
+  without normal mapping, rendering twice per frame with `glViewport`.
 
-## Estrutura de pastas
+## Folder structure
 
 ```
 normal_mapping_project/
 ├── CMakeLists.txt
 ├── README.md
 ├── src/
-│   ├── main.c        -> programa principal
-│   ├── shader.h       -> utilitário para compilar/linkar shaders GLSL
-│   └── mymath.h       -> vec3/mat4 (substitui o GLM em C)
+│   ├── main.c        -> main program
+│   ├── shader.h       -> utility to compile/link GLSL shaders
+│   └── mymath.h       -> vec3/mat4 (replaces GLM in C)
 ├── shaders/
-│   ├── normal_mapping.vs / .fs   -> shaders do objeto com normal map
-│   └── light.vs / .fs            -> shaders do cubo que representa a luz
+│   ├── normal_mapping.vs / .fs   -> shaders for the object with normal map
+│   └── light.vs / .fs            -> shaders for the cube representing the light
 ├── textures/
-│   ├── brickwall.jpg          -> mapa difuso (textura de cor)
-│   └── brickwall_normal.jpg   -> mapa de normais
+│   ├── brickwall.jpg          -> diffuse map (color texture)
+│   └── brickwall_normal.jpg   -> normal map
 └── external/
-    ├── stb_image.h    -> (incluso) carregamento de imagens
-    └── glad/          -> (você precisa gerar, veja abaixo)
+    ├── stb_image.h    -> (included) image loading
+    └── glad/          -> (you need to generate it, see below)
 ```
 
-## Dependências
+## Dependencies
 
-- **GLFW3** — criação de janela, contexto OpenGL e input.
-- **GLAD** — carregador de funções OpenGL (precisa ser gerado para a sua
-  plataforma, pois depende da versão do OpenGL/loader escolhidos).
-- **stb_image.h** — já incluso em `external/`.
+- **GLFW3** — window creation, OpenGL context, and input.
+- **GLAD** — OpenGL function loader (needs to be generated for your
+  platform, depending on the chosen OpenGL version/loader).
+- **stb_image.h** — already included in `external/`.
 
-### 1. Instalar o GLFW
+### 1. Install GLFW
 
 **Linux (Ubuntu/Debian):**
 ```bash
@@ -73,30 +72,30 @@ sudo apt-get install libglfw3-dev libgl1-mesa-dev cmake build-essential
 ```
 
 **Windows:** use [vcpkg](https://github.com/microsoft/vcpkg) (`vcpkg install glfw3`)
-ou baixe os binários pré-compilados em https://www.glfw.org/download.html.
+or download the precompiled binaries at https://www.glfw.org/download.html.
 
 **macOS:**
 ```bash
 brew install glfw cmake
 ```
 
-### 2. Gerar o GLAD
+### 2. Generate GLAD
 
-Acesse **https://glad.dav1d.de/**, configure:
+Go to **https://glad.dav1d.de/** and configure:
 - Language: **C/C++**
 - Specification: **OpenGL**
 - API gl: **Version 3.3**
 - Profile: **Core**
-- Marque "Generate a loader"
+- Check "Generate a loader"
 
-Clique em **GENERATE** e baixe o `.zip`. Extraia o conteúdo de forma que fique:
+Click **GENERATE** and download the `.zip`. Extract its contents so that you get:
 ```
 external/glad/include/glad/glad.h
 external/glad/include/KHR/khrplatform.h
 external/glad/src/glad.c
 ```
 
-### 3. Compilar com CMake
+### 3. Build with CMake
 
 ```bash
 mkdir build && cd build
@@ -104,62 +103,62 @@ cmake ..
 cmake --build . -j
 ```
 
-O executável `normal_mapping` (ou `normal_mapping.exe` no Windows) será gerado
-dentro de `build/`, junto com as pastas `shaders/` e `textures/` copiadas
-automaticamente pelo CMake.
+The `normal_mapping` executable (or `normal_mapping.exe` on Windows) will be
+generated inside `build/`, along with the `shaders/` and `textures/` folders
+automatically copied by CMake.
 
-### 4. Executar
+### 4. Run
 
 ```bash
 cd build
 ./normal_mapping
 ```
 
-> **Importante:** execute o binário sempre a partir da pasta `build/` (ou de
-> onde as pastas `shaders/` e `textures/` estejam ao lado do executável),
-> pois os caminhos dos shaders/texturas no código são relativos.
+> **Important:** always run the binary from the `build/` folder (or wherever
+> the `shaders/` and `textures/` folders sit alongside the executable), since
+> shader/texture paths in the code are relative.
 
-## Controles
+## Controls
 
-| Tecla / Ação           | Efeito                                             |
+| Key / Action           | Effect                                              |
 |-------------------------|-----------------------------------------------------|
-| `W A S D`                | Move a câmera pela sala (frente/trás/esquerda/direita) |
-| Mouse                    | Olha ao redor (free-look)                           |
-| Scroll do mouse          | Zoom (ajusta o FOV)                                 |
-| `ESPAÇO`                 | Liga/desliga a animação automática das 3 luzes      |
-| `ESC`                    | Fecha a aplicação                                   |
+| `W A S D`                | Move the camera around the room (forward/back/left/right) |
+| Mouse                    | Look around (free-look)                              |
+| Mouse scroll             | Zoom (adjusts the FOV)                               |
+| `SPACE`                  | Toggle automatic animation of the 3 lights           |
+| `ESC`                    | Close the application                                |
 
-> A comparação com/sem normal mapping é sempre visível simultaneamente:
-> lado esquerdo da tela = COM, lado direito = SEM. Não é mais necessário
-> apertar nenhuma tecla para alternar — os dois estados são renderizados
-> ao mesmo tempo, lado a lado, com a mesma câmera.
+> The with/without normal mapping comparison is always visible
+> simultaneously: left side of the screen = WITH, right side = WITHOUT. No
+> key press is needed to switch — both states are rendered at the same
+> time, side by side, with the same camera.
 
-## Como funciona o Normal Mapping (resumo técnico)
+## How Normal Mapping works (technical summary)
 
-1. **Tangentes e bitangentes**: para cada triângulo do plano, calculamos os
-   vetores tangente (T) e bitangente (B), que junto com a normal (N) formam
-   uma base ortonormal local à superfície (matriz TBN) — ver `build_plane()`
-   em `main.c`.
-2. **Vertex shader**: a matriz TBN é usada para transformar a posição da luz,
-   da câmera e do fragmento do espaço do mundo para o **espaço tangente**.
-3. **Fragment shader**: a normal usada na iluminação não é mais a normal fixa
-   da superfície, mas sim lida do `normalMap` (textura RGB), remapeada de
-   `[0,1]` para `[-1,1]`. Isso permite simular reentrâncias e saliências
-   (como as juntas de argamassa dos tijolos) sem aumentar a quantidade de
-   geometria.
-4. **Blinn-Phong**: com a normal "perturbada" pelo normal map, aplicamos o
-   modelo de iluminação ambiente + difusa (Lambert) + especular (Blinn-Phong)
-   normalmente, mas agora sensível aos pequenos detalhes da superfície.
+1. **Tangents and bitangents**: for each triangle of the plane, we compute
+   the tangent (T) and bitangent (B) vectors, which together with the normal
+   (N) form a local orthonormal basis on the surface (TBN matrix) — see
+   `build_plane()` in `main.c`.
+2. **Vertex shader**: the TBN matrix is used to transform the light,
+   camera, and fragment positions from world space to **tangent space**.
+3. **Fragment shader**: the normal used for lighting is no longer the
+   surface's fixed normal, but instead read from the `normalMap` (RGB
+   texture), remapped from `[0,1]` to `[-1,1]`. This allows simulating
+   indentations and bumps (like the mortar joints between bricks) without
+   increasing the amount of geometry.
+4. **Blinn-Phong**: with the normal "perturbed" by the normal map, we apply
+   the ambient + diffuse (Lambert) + specular (Blinn-Phong) lighting model
+   as usual, but now sensitive to the surface's small details.
 
-## Créditos das texturas de exemplo
+## Sample texture credits
 
-As texturas `brickwall.jpg` e `brickwall_normal.jpg` são as texturas de
-exemplo clássicas do tutorial de Normal Mapping do site LearnOpenGL
-(Joey de Vries), amplamente usadas para fins didáticos. Podem ser substituídas
-por quaisquer outras texturas difusa + normal map (por exemplo, geradas em
-sites como https://cpetry.github.io/NormalMap-Online/).
+The `brickwall.jpg` and `brickwall_normal.jpg` textures are the classic
+sample textures from the LearnOpenGL Normal Mapping tutorial (Joey de
+Vries), widely used for educational purposes. They can be replaced with
+any other diffuse + normal map textures (for example, generated on sites
+like https://cpetry.github.io/NormalMap-Online/).
 
-## Lista de tarefas por membro do grupo
+## Task list per group member
 
-Ver arquivo `LISTA_DE_TAREFAS.md` (modelo a ser preenchido conforme exigido
-pelo enunciado do trabalho, com data/hora de início e fim de cada tarefa).
+See the `LISTA_DE_TAREFAS.md` file (template to be filled in as required by
+the assignment, with start/end date and time for each task).
